@@ -1,0 +1,14 @@
+{
+  "resources/js/dt-search.js": {
+    "file": "assets/dt-search-DI-u7Czf.js",
+    "name": "dt-search",
+    "src": "resources/js/dt-search.js",
+    "isEntry": true
+  },
+  "resources/js/echo-pusher.js": {
+    "file": "assets/echo-pusher-DPPrwnK6.js",
+    "name": "echo-pusher",
+    "src": "resources/js/echo-pusher.js",
+    "isEntry": true
+  }
+}

@@ -1,0 +1,5 @@
+#!/bin/bash
+# BASEDIR=$()
+source /opt/rm-pdf/bin/activate
+
+poetry run uvicorn pdf_extractor.main:app --reload

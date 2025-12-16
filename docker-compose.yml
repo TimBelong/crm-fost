@@ -1,0 +1,122 @@
+version: "3.7"
+services:
+  app:
+    build:
+      args:
+        BUILD_ARCH: ${BUILD_ARCH:-arm64}
+      context: ./docker/app
+    image: foster-facility
+    container_name: foster-app
+    restart: unless-stopped
+    ports:
+      - 6001:6001
+    env_file:
+      - .env
+    working_dir: /var/www/
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+      - 'support.foster.localhost:host-gateway'
+      - 'foster.localhost:host-gateway'
+      - 'foster-app:host-gateway'
+    volumes:
+      - ./:/var/www
+    networks:
+      - foster-private
+      
+  app-test:
+    build:
+      args:
+        BUILD_ARCH: ${BUILD_ARCH:-arm64}
+      context: ./docker/app
+    image: foster-facility
+    container_name: foster-app-test
+    restart: unless-stopped
+    env_file:
+      - .env.testing
+    working_dir: /var/www/
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+      - 'support.foster.localhost:host-gateway'
+      - 'foster.localhost:host-gateway'
+      - 'foster-app:host-gateway'
+    volumes:
+      - ./:/var/www
+    networks:
+      - foster-private
+  
+  db:
+    image: mysql:8.0
+    container_name: foster-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_USER: ${DB_USERNAME}
+      SERVICE_TAGS: dev
+      SERVICE_NAME: mysql
+    ports:
+      - 3307:3306
+    volumes:
+      - ./databases/mysql:/var/lib/mysql
+      - ./:/var/www
+    networks:
+      - foster-private
+  
+  nginx:
+    image: nginx:alpine
+    container_name: foster-nginx
+    restart: unless-stopped
+    ports:
+      - 82:80
+      - 443:443
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx:/etc/nginx/conf.d
+    networks:
+      - foster-private
+  
+  phpmyadmin:
+    image: arm64v8/phpmyadmin:latest
+    hostname: "pma.docker.local"
+    environment:
+      - PMA_HOST=db
+      - PMA_USER=root
+      - PMA_PASSWORD=${DB_PASSWORD}
+      - PMA_ABSOLUTE_URI=http://pma.localhost/
+      - UPLOAD_LIMIT=128M
+    volumes:
+      - ./docker/app/php.ini:/usr/local/etc/php/php.ini
+    restart: on-failure
+    networks:
+      - foster-private
+  
+  redis:
+    image: redis:7.0-alpine
+    container_name: foster-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379" # Exposes Redis on localhost for testing
+    networks:
+      - foster-private
+    volumes:
+      - redis-data:/data
+  
+  supervisor:
+    build:
+      context: ./docker/supervisor
+    container_name: supervisor
+    volumes:
+      - ./:/var/www
+    networks:
+      - foster-private
+
+networks:
+  foster-private:
+    driver: bridge
+  foster-common:
+    external: true
+    driver: bridge
+    
+volumes:
+  redis-data:

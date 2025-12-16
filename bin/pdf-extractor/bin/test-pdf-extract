@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# input file
+PDF_FILE="/opt/pdf-extractor/data/order_1.pdf"
+
+# Define the API endpoint and the PDF file path
+API_URL="http://localhost:8000/api/pdf/extract-order?fields=Objednavka&fields=Prodejna&fields=Dodaci_adresa"
+
+# Use curl to send a POST request with the PDF file
+response=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -F "file=@${PDF_FILE}" ${API_URL} -H "accept: application/json"  -H "Authorization: Basic $(echo -n 'admin:secret123' | base64)" -H "Content-Type: multipart/form-data")
+
+# Extract the body and the status code from the response
+body=$(echo "$response" | sed -e 's/HTTP_STATUS\:.*//g')
+status=$(echo "$response" | tr -d '\n' | sed -e 's/.*HTTP_STATUS://')
+
+# Print the response
+echo "Request URL: $API_URL"
+echo "Status Code: $status"
+
+# Check if the request was successful
+if [ "$status" -eq 200 ]; then
+    echo "API request was successful."
+    echo "$body" | jq .
+else
+    echo "Response Body: $body"
+    echo "API request failed."
+fi

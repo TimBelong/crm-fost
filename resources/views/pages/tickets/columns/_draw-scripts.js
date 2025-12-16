@@ -1,0 +1,2 @@
+// Initialize KTMenu
+KTMenu.init();

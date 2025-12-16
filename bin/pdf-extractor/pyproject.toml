@@ -1,0 +1,17 @@
+[tool.poetry]
+name = "pdf-extractor"
+version = "0.1.0"
+description = ""
+authors = ["Honza Gorčík <jan@gorcik.online>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+pdf2image = "^1.17.0"
+python-multipart = "^0.0.17"
+uvicorn = "^0.32.0"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

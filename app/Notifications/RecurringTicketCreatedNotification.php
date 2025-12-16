@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Notifications;
+
+use App\Models\Notifications;
+use App\Repositories\EmployeesRepository;
+use App\Repositories\TicketsRepository;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+class RecurringTicketCreatedNotification extends Notification implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(
+        protected Notifications $notification,
+        protected EmployeesRepository $employeesRepository,
+        protected TicketsRepository $ticketsRepository,
+    ) {
+        $this->onConnection('redis');
+        $this->onQueue('notifications');
+    }
+
+    /**
+     * Get the notification's delivery channels.
+     *
+     * @return array<int, string>
+     */
+    public function via(): array
+    {
+        $via[] = 'mail';
+
+        return $via;
+    }
+
+    public function toMail(): MailMessage
+    {
+        return (new MailMessage())
+            ->subject(__('A new recurring ticket has been created'))
+            ->greeting(__('Hello') . ', ' . $this->notification->employee->getFullName() . '!')
+            ->line(
+                __("A new recurring ticket has been created: :id - ':title'.", [
+                    'id' => $this->notification->ticket->getId(),
+                    'title' => $this->notification->ticket->getTitle(),
+                ])
+            )
+            ->line(
+                __('Nearest due date: :date', [
+                    'date' => $this->notification->ticket->getDueDate()
+                        ?->tz(config('app.timezone_display'))
+                        ->format('d.m.Y H:i'),
+                ])
+            )
+            ->action(__('View Ticket'), route('tickets.show', $this->notification->getTicketId()));
+    }
+
+}

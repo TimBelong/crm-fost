@@ -1,0 +1,23 @@
+<div class="row">
+    @if(!empty($order->visitFilesAfterUrls()))
+        <div id="carouselAfter{{ $order->getId() }}" class="carousel slid mt-5">
+            <div class="row">
+                @foreach($order->visitFilesAfterUrls() as $index => $url)
+                    <div class="col-1">
+                        <div style="background-image: url({{ $url }}); height: 50px; background-repeat: round; cursor: pointer"
+                             class="photos-thumbnail w-100 cursor-pointer"
+                             alt="After Photo" data-type="after"
+                             data-order-id="{{ $order->getId() }}"
+                             data-source-index="{{ $index }}">
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @else
+        <div class="d-flex justify-content-center mt-10">
+            <img src="{{ asset('assets/media/product/6.png') }}" alt="No Photos"
+                 class="img-fluid">
+        </div>
+    @endif
+</div>
