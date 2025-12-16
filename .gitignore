@@ -1,1 +1,83 @@
-node_modules/
+# Dependencies
+/node_modules
+/vendor
+
+# Environment files
+.env
+.env.backup
+.env.production
+.env.*.local
+
+# Laravel storage (кроме структуры папок)
+/storage/*.key
+/storage/app/*
+!/storage/app/public/
+!/storage/app/.gitignore
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/data/*
+!/storage/data/.gitignore
+
+# Public uploads and assets
+/public/storage
+/public/hot
+/public/assets/*.pdf
+/public/assets/*.xlsx
+/public/uploads
+
+# Build files
+/public/build
+/public/css
+/public/js
+/public/mix-manifest.json
+
+# Database
+/databases/*.sqlite
+/databases/*.db
+*.sqlite
+
+# IDE and OS files
+.idea
+.vscode
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Testing
+.phpunit.result.cache
+.phpunit.cache
+phpunit.xml.bak
+
+# NPM/Yarn
+npm-debug.log
+yarn-error.log
+yarn.lock
+package-lock.json
+
+# Docker (если локальные настройки)
+docker-compose.override.yml
+
+# Homestead
+Homestead.json
+Homestead.yaml
+
+# Documentation builds
+/docs/_build
+/html
+
+# Temporary files
+*.log
+*.cache
+*.tmp
+.env.*.php
+.env.php
